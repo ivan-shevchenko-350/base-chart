@@ -171,6 +171,123 @@ ingress:
   #    hosts:
   #      - chart-example.local
 
+# HTTPRoute (Gateway API) for Envoy Gateway
+# https://gateway.envoyproxy.io/docs/tasks/traffic/http-routing/
+# https://gateway-api.sigs.k8s.io/reference/spec/#httproute
+httpRoute:
+  enabled: false
+  # apiVersion: gateway.networking.k8s.io/v1
+  # Gateway(s) the route attaches to
+  parentRefs:
+    - name: eg
+      # namespace: envoy-gateway-system
+  # annotations: {}
+  # labels: {}
+  # hostnames:
+  #   - chart-example.local
+  # If rules is omitted, all traffic (PathPrefix /) goes to this chart's service.
+  # If backendRefs is omitted in a rule, traffic goes to this chart's
+  # service on the first port from service.services
+  # rules:
+  #   - matches:
+  #       - path:
+  #           type: PathPrefix
+  #           value: /
+
+  # Example with all available values:
+  # enabled: true
+  # apiVersion: gateway.networking.k8s.io/v1
+  # annotations:
+  #   example.com/owner: team-a
+  # labels:
+  #   gateway: public
+  # parentRefs:
+  #   - group: gateway.networking.k8s.io
+  #     kind: Gateway
+  #     name: eg
+  #     namespace: envoy-gateway-system
+  #     sectionName: https     # listener name on the Gateway
+  #     port: 443
+  # hostnames:
+  #   - chart-example01.local
+  #   - "*.chart-example.local"
+  # rules:
+  #   - name: api              # optional rule name
+  #     matches:
+  #       - path:
+  #           type: PathPrefix # Exact, PathPrefix or RegularExpression
+  #           value: /api
+  #         method: GET
+  #         headers:
+  #           - type: Exact    # Exact or RegularExpression
+  #             name: x-env
+  #             value: canary
+  #         queryParams:
+  #           - type: Exact
+  #             name: version
+  #             value: v2
+  #     filters:
+  #       - type: RequestHeaderModifier
+  #         requestHeaderModifier:
+  #           set:
+  #             - name: x-forwarded-prefix
+  #               value: /api
+  #           add:
+  #             - name: x-request-source
+  #               value: envoy
+  #           remove:
+  #             - x-debug
+  #       - type: ResponseHeaderModifier
+  #         responseHeaderModifier:
+  #           set:
+  #             - name: cache-control
+  #               value: no-store
+  #       - type: URLRewrite
+  #         urlRewrite:
+  #           hostname: internal.local
+  #           path:
+  #             type: ReplacePrefixMatch
+  #             replacePrefixMatch: /
+  #       - type: RequestMirror
+  #         requestMirror:
+  #           backendRef:
+  #             name: mirror-service
+  #             port: 8080
+  #       # Envoy Gateway extension filter (HTTPRouteFilter CRD)
+  #       - type: ExtensionRef
+  #         extensionRef:
+  #           group: gateway.envoyproxy.io
+  #           kind: HTTPRouteFilter
+  #           name: direct-response
+  #     backendRefs:
+  #       - name: base-chart     # service name
+  #         port: 80
+  #         weight: 90
+  #       - name: base-chart-canary
+  #         port: 80
+  #         weight: 10
+  #     timeouts:
+  #       request: 30s
+  #       backendRequest: 10s
+  #     # sessionPersistence requires Gateway API experimental channel CRDs
+  #     sessionPersistence:
+  #       sessionName: session
+  #       type: Cookie
+  #       absoluteTimeout: 1h
+  #   - name: redirect-http
+  #     matches:
+  #       - path:
+  #           type: PathPrefix
+  #           value: /old
+  #     filters:
+  #       - type: RequestRedirect
+  #         requestRedirect:
+  #           scheme: https
+  #           hostname: chart-example01.local
+  #           path:
+  #             type: ReplaceFullPath
+  #             replaceFullPath: /new
+  #           statusCode: 301
 
 resources: {}
   # We usually recommend not to specify default resources and to leave this as a conscious
