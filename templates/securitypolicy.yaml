@@ -1,0 +1,35 @@
+{{- if .Values.securityPolicy.enabled }}
+{{- $sp := .Values.securityPolicy -}}
+{{- $targetRefs := $sp.targetRefs -}}
+{{- if and (not $targetRefs) (not $sp.targetSelectors) }}
+{{- if not .Values.httpRoute.enabled }}
+{{- fail "securityPolicy: set targetRefs/targetSelectors or enable httpRoute" }}
+{{- end }}
+{{- $targetRefs = list (dict "group" "gateway.networking.k8s.io" "kind" "HTTPRoute" "name" (include "base-chart.fullname" .)) }}
+{{- end }}
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: {{ include "base-chart.fullname" . }}
+  {{- with $sp.namespace }}
+  # Policy must be in the same namespace as its target
+  namespace: {{ . }}
+  {{- end }}
+  labels:
+    {{- include "base-chart.labels" . | nindent 4 }}
+    {{- with $sp.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with $sp.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with $targetRefs }}
+  targetRefs:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with omit $sp "enabled" "namespace" "labels" "annotations" "targetRefs" }}
+  {{- toYaml . | nindent 2 }}
+  {{- end }}
+{{- end }}

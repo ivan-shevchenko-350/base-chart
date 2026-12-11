@@ -3,7 +3,17 @@ entries:
   base-chart:
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-04T15:42:23.220724+02:00"
+    created: "2026-12-11T12:01:18.321323+02:00"
+    description: A Helm chart for Kubernetes
+    digest: bb95a2d4c2fa9f56fbda97f983b6e53fb401d4b05c0bd3f3789c466fb9376b8d
+    name: base-chart
+    type: application
+    urls:
+    - base-chart-0.1.6.tgz
+    version: 0.1.6
+  - apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-11T12:01:18.319509+02:00"
     description: A Helm chart for Kubernetes
     digest: 1db201a221af24a6ac028efcdf7870015ffc35f00d05fbcc860bebeb8dbc70e2
     name: base-chart
@@ -13,7 +23,7 @@ entries:
     version: 0.1.5
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-04T15:42:23.220335+02:00"
+    created: "2026-12-11T12:01:18.318854+02:00"
     description: A Helm chart for Kubernetes
     digest: 44829238ade9e1ffdf4b1a21a0b5934c6cfc9d83f5b011d5d66e7138d763ec90
     name: base-chart
@@ -23,7 +33,7 @@ entries:
     version: 0.1.4
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-04T15:42:23.219859+02:00"
+    created: "2026-12-11T12:01:18.318331+02:00"
     description: A Helm chart for Kubernetes
     digest: ddfbc12604f36282b65446eb0bc4d2e7bf8140b0cd82dc4ae4a58a2dd1513df9
     name: base-chart
@@ -33,7 +43,7 @@ entries:
     version: 0.1.3
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-04T15:42:23.219367+02:00"
+    created: "2026-12-11T12:01:18.317812+02:00"
     description: A Helm chart for Kubernetes
     digest: 826f316abfc68f3795964d19178593fef509c994b921f75599bfe1edc9824be2
     name: base-chart
@@ -43,7 +53,7 @@ entries:
     version: 0.1.2
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-04T15:42:23.218843+02:00"
+    created: "2026-12-11T12:01:18.31726+02:00"
     description: A Helm chart for Kubernetes
     digest: 386301c8dedd213970927e148e93d81e0fcece06d158bd83f3e4bf560d8d7836
     name: base-chart
@@ -53,7 +63,7 @@ entries:
     version: 0.1.1
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-12-04T15:42:23.218327+02:00"
+    created: "2026-12-11T12:01:18.316757+02:00"
     description: A Helm chart for Kubernetes
     digest: 40dc637f9b8c00f68d5c1172ec11d1452264525afbdfe36a5515fbb499f26d79
     name: base-chart
@@ -61,4 +71,4 @@ entries:
     urls:
     - base-chart-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-04T15:42:23.217407+02:00"
+generated: "2026-12-11T12:01:18.31591+02:00"

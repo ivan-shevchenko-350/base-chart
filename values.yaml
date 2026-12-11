@@ -289,6 +289,282 @@ httpRoute:
   #             replaceFullPath: /new
   #           statusCode: 301
 
+# ClientTrafficPolicy (Envoy Gateway) - client -> Envoy connection settings
+# https://gateway.envoyproxy.io/docs/api/extension_types/#clienttrafficpolicy
+# Can target only a Gateway (whole Gateway or one listener via sectionName),
+# so it affects every route on that Gateway/listener, not only this chart.
+# Only one ClientTrafficPolicy per Gateway/listener takes effect (oldest wins).
+# Every key below except enabled/namespace/labels/annotations goes to spec as is.
+clientTrafficPolicy:
+  enabled: false
+  # Must be the Gateway namespace.
+  # Default: namespace of the first httpRoute.parentRefs, else release namespace
+  # namespace: envoy-gateway-system
+  # annotations: {}
+  # labels: {}
+  # Default: Gateway from the first httpRoute.parentRefs
+  # targetRefs:
+  #   - group: gateway.networking.k8s.io
+  #     kind: Gateway
+  #     name: eg
+  #     sectionName: https     # optional, apply only to this listener
+  # # Alternative to targetRefs - select Gateways by labels
+  # targetSelectors:
+  #   - group: gateway.networking.k8s.io
+  #     kind: Gateway
+  #     matchLabels:
+  #       app: eg
+  #
+  # # Real client IP detection (use one of xForwardedFor / customHeader)
+  # clientIPDetection:
+  #   xForwardedFor:
+  #     numTrustedHops: 1      # or trustedCIDRs
+  #     # trustedCIDRs:
+  #     #   - 10.0.0.0/8
+  #   # customHeader:
+  #   #   name: x-real-ip
+  #   #   failClosed: false
+  #
+  # # PROXY protocol from load balancer
+  # proxyProtocol:
+  #   optional: false
+  #
+  # tcpKeepalive:
+  #   probes: 3
+  #   idleTime: 5m
+  #   interval: 30s
+  #
+  # timeout:
+  #   tcp:
+  #     idleTimeout: 1h
+  #   http:
+  #     requestReceivedTimeout: 30s
+  #     idleTimeout: 1h
+  #
+  # connection:
+  #   connectionLimit:
+  #     value: 10000
+  #     closeDelay: 1s
+  #   bufferLimit: 32Ki
+  #
+  # # TLS settings for HTTPS listeners
+  # tls:
+  #   minVersion: "1.2"        # Auto, 1.0, 1.1, 1.2, 1.3
+  #   maxVersion: "1.3"
+  #   ciphers:
+  #     - ECDHE-RSA-AES128-GCM-SHA256
+  #     - ECDHE-RSA-AES256-GCM-SHA384
+  #   ecdhCurves:
+  #     - X25519
+  #     - P-256
+  #   signatureAlgorithms:
+  #     - ecdsa_secp256r1_sha256
+  #     - rsa_pss_rsae_sha256
+  #   alpnProtocols:
+  #     - h2
+  #     - http/1.1
+  #   # mTLS - verify client certificates
+  #   clientValidation:
+  #     optional: false
+  #     caCertificateRefs:
+  #       - kind: ConfigMap      # ConfigMap or Secret
+  #         group: ""
+  #         name: client-ca
+  #
+  # path:
+  #   escapedSlashesAction: UnescapeAndRedirect  # KeepUnchanged, RejectRequest, UnescapeAndForward, UnescapeAndRedirect
+  #   disableMergeSlashes: false
+  #
+  # headers:
+  #   enableEnvoyHeaders: false
+  #   withUnderscoresAction: RejectRequest  # Allow, RejectRequest, DropHeader
+  #   requestID: PreserveOrGenerate         # PreserveOrGenerate, Preserve, Generate, Disable
+  #   # Applied before routing
+  #   earlyRequestHeaders:
+  #     set:
+  #       - name: x-gateway
+  #         value: envoy
+  #     add:
+  #       - name: x-client-source
+  #         value: external
+  #     remove:
+  #       - x-internal-debug
+  #   # mTLS client cert forwarding
+  #   xForwardedClientCert:
+  #     mode: Sanitize         # Sanitize, ForwardOnly, AppendForward, SanitizeSet, AlwaysForwardOnly
+  #     certDetailsToAdd:
+  #       - Subject
+  #       - DNS
+  #
+  # http1:
+  #   enableTrailers: false
+  #   preserveHeaderCase: false
+  #   http10:
+  #     useDefaultHost: true
+  #
+  # http2:
+  #   initialStreamWindowSize: 64Ki
+  #   initialConnectionWindowSize: 1Mi
+  #   maxConcurrentStreams: 100
+  #   onInvalidMessage: TerminateStream    # TerminateConnection, TerminateStream
+  #
+  # # Enable HTTP/3 (QUIC), listener must be HTTPS
+  # http3: {}
+  #
+  # # Envoy answers this path itself (for LB health checks)
+  # healthCheck:
+  #   path: /healthz
+
+# SecurityPolicy (Envoy Gateway) - authentication / authorization / CORS
+# https://gateway.envoyproxy.io/docs/api/extension_types/#securitypolicy
+# Every key below except enabled/namespace/labels/annotations goes to spec as is.
+# Referenced Secrets must exist in the policy namespace.
+securityPolicy:
+  enabled: false
+  # Must be the namespace of the target. Default: release namespace
+  # namespace: ""
+  # annotations: {}
+  # labels: {}
+  # Default: this chart's HTTPRoute (requires httpRoute.enabled)
+  # targetRefs:
+  #   - group: gateway.networking.k8s.io
+  #     kind: HTTPRoute        # HTTPRoute or Gateway
+  #     name: base-chart
+  #     # sectionName: api     # optional, apply only to this rule name
+  # # Alternative to targetRefs - select targets by labels
+  # targetSelectors:
+  #   - group: gateway.networking.k8s.io
+  #     kind: HTTPRoute
+  #     matchLabels:
+  #       app: base-chart
+  #
+  # cors:
+  #   allowOrigins:
+  #     - https://chart-example.local
+  #     - "https://*.chart-example.local"
+  #   allowMethods:
+  #     - GET
+  #     - POST
+  #   allowHeaders:
+  #     - authorization
+  #     - content-type
+  #   exposeHeaders:
+  #     - x-request-id
+  #   maxAge: 1h
+  #   allowCredentials: true
+  #
+  # # Basic auth: Secret with key ".htpasswd" (htpasswd -cbs .htpasswd user pass)
+  # basicAuth:
+  #   users:
+  #     name: basic-auth
+  #   forwardUsernameHeader: x-user
+  #
+  # # API key auth: Secret where each key is a client ID and value is its API key
+  # apiKeyAuth:
+  #   credentialRefs:
+  #     - name: api-keys
+  #   extractFrom:
+  #     - headers:
+  #         - x-api-key
+  #     # - params:
+  #     #     - api_key
+  #     # - cookies:
+  #     #     - api_key
+  #   forwardClientIDHeader: x-client-id
+  #
+  # jwt:
+  #   optional: false          # true - allow requests without token
+  #   providers:
+  #     - name: keycloak
+  #       issuer: https://keycloak.example.com/realms/main
+  #       audiences:
+  #         - base-chart
+  #       remoteJWKS:
+  #         uri: https://keycloak.example.com/realms/main/protocol/openid-connect/certs
+  #       # Copy claims to request headers
+  #       claimToHeaders:
+  #         - header: x-user-email
+  #           claim: email
+  #       recomputeRoute: false  # re-match routes after claimToHeaders
+  #       # Default: "Authorization: Bearer <token>"
+  #       extractFrom:
+  #         headers:
+  #           - name: x-jwt
+  #             valuePrefix: "Bearer "
+  #         # cookies:
+  #         #   - access_token
+  #         # params:
+  #         #   - token
+  #
+  # # OIDC login flow: Secret with key "client-secret"
+  # oidc:
+  #   provider:
+  #     issuer: https://keycloak.example.com/realms/main
+  #     # Optional, discovered from issuer if not set
+  #     # authorizationEndpoint: https://keycloak.example.com/realms/main/protocol/openid-connect/auth
+  #     # tokenEndpoint: https://keycloak.example.com/realms/main/protocol/openid-connect/token
+  #   clientID: base-chart
+  #   clientSecret:
+  #     name: oidc-client-secret
+  #   redirectURL: https://chart-example.local/oauth2/callback
+  #   logoutPath: /logout
+  #   scopes:
+  #     - openid
+  #     - email
+  #   forwardAccessToken: false
+  #   refreshToken: true
+  #   defaultTokenTTL: 1h
+  #
+  # # External auth service (use one of grpc / http)
+  # extAuth:
+  #   failOpen: false
+  #   headersToExtAuth:
+  #     - authorization
+  #     - cookie
+  #   # grpc:
+  #   #   backendRefs:
+  #   #     - name: ext-authz
+  #   #       namespace: auth
+  #   #       port: 9000
+  #   http:
+  #     backendRefs:
+  #       - name: ext-authz
+  #         namespace: auth
+  #         port: 8080
+  #     path: /verify
+  #     # Headers from auth response copied to the upstream request
+  #     headersToBackend:
+  #       - x-user-id
+  #
+  # # Allow/deny by client IP, JWT claims/scopes or headers. First matching rule wins.
+  # authorization:
+  #   defaultAction: Deny      # Allow or Deny
+  #   rules:
+  #     - name: allow-internal
+  #       action: Allow
+  #       principal:
+  #         clientCIDRs:
+  #           - 10.0.0.0/8
+  #     - name: allow-admins
+  #       action: Allow
+  #       principal:
+  #         jwt:
+  #           provider: keycloak   # name from jwt.providers
+  #           claims:
+  #             - name: roles
+  #               valueType: StringArray
+  #               values:
+  #                 - admin
+  #           scopes:
+  #             - read
+  #     - name: allow-by-header
+  #       action: Allow
+  #       principal:
+  #         headers:
+  #           - name: x-tenant
+  #             values:
+  #               - tenant-a
+
 resources: {}
   # We usually recommend not to specify default resources and to leave this as a conscious
   # choice for the user. This also increases chances charts run on environments with little

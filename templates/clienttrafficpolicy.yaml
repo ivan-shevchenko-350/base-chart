@@ -1,0 +1,34 @@
+{{- if .Values.clientTrafficPolicy.enabled }}
+{{- $ctp := .Values.clientTrafficPolicy -}}
+{{- $gateway := first (.Values.httpRoute.parentRefs | default (list (dict))) -}}
+{{- $targetRefs := $ctp.targetRefs -}}
+{{- if and (not $targetRefs) (not $ctp.targetSelectors) }}
+{{- if not $gateway.name }}
+{{- fail "clientTrafficPolicy: set targetRefs/targetSelectors or httpRoute.parentRefs" }}
+{{- end }}
+{{- $targetRefs = list (dict "group" "gateway.networking.k8s.io" "kind" "Gateway" "name" $gateway.name) }}
+{{- end }}
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: {{ include "base-chart.fullname" . }}
+  # Policy must be in the same namespace as the target Gateway
+  namespace: {{ $ctp.namespace | default $gateway.namespace | default .Release.Namespace }}
+  labels:
+    {{- include "base-chart.labels" . | nindent 4 }}
+    {{- with $ctp.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with $ctp.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with $targetRefs }}
+  targetRefs:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with omit $ctp "enabled" "namespace" "labels" "annotations" "targetRefs" }}
+  {{- toYaml . | nindent 2 }}
+  {{- end }}
+{{- end }}
